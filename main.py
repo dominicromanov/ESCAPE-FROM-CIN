@@ -3,6 +3,7 @@ import pygame
 from constants import LARGURA, ALTURA, FPS
 from classes.inimigo import Aspirador, Drone, Humanoide
 from classes.player import Player
+from classes.coletaveis import Coletaveis
 from classes.interface import Interface
 from classes.cenario import Cenario
 from utils.colision import Colision  # <-- Importação atualizada
@@ -16,6 +17,9 @@ class Main:
     def __init__(self, player, interface, tela):
         self.inimigos = []
         self.player = player
+        self.player.vida_maxima = 3
+        self.player.vida = self.player.vida_maxima
+        self.coletavel = Coletaveis(LARGURA + 640, ALTURA//2 ) #define a posição do coletavel
         self.interface = interface
         self.tela = tela
         self.velocidade_mundo = 3
@@ -40,14 +44,28 @@ class Main:
 
     def coordena_colisoes(self):
         for inimigo in self.inimigos:
-            colisor = Colision(self.player, inimigo)
+            colisor = Colision(self.player, inimigo, None)
             colisor.verificar_ataque_player()
             colisor.verificar_ataque_inimigo()
             colisor.verificar_colisao_corpo()
 
+        #precisamos conferir se o coletável ainda exiset antes de testar as colisões
+        if self.coletavel is not None:
+            colidiu = Colision(self.player, None, self.coletavel)
+
+            if colidiu.verificar_colisao_coletavel():
+                #o min estabelece um teto de vida o que permite com que não ultrapasse
+                self.player.vida = min(self.player.vida + 1, self.player.vida_maxima)
+                self.coletavel = None
+
+
+
     def desenhar(self):
         self.cenario1.desenha_cenario(self.tela)
         self.cenario2.desenha_cenario(self.tela)
+
+        if self.coletavel is not None:
+            self.coletavel.desenhar_coletavel(tela)
 
         for inimigo in self.inimigos:
             inimigo.desenhar(self.tela)
@@ -58,6 +76,13 @@ class Main:
     def atualizar(self, dt):
         self.cenario1.atualizar(self.cenario2)
         self.cenario2.atualizar(self.cenario1)
+
+        #A mesma lógica da colisão se aplica aqui
+        if self.coletavel is not None:
+
+            if self.coletavel.atualizar():
+                self.coletavel = None
+            
 
         self.coordena_inimigo()
         self.player.atualizar(pygame.key.get_pressed(), dt)

@@ -2,9 +2,10 @@ import pygame
 
 
 class Colision:
-    def __init__(self, jogador, inimigo):
+    def __init__(self, jogador, inimigo, coletavel):
         self.jogador = jogador
         self.inimigo = inimigo
+        self.coletavel = coletavel
 
     def detectar_colisao(self):
         return pygame.Rect.colliderect(self.jogador.rect, self.inimigo.rect)
@@ -39,3 +40,8 @@ class Colision:
 
         if self.detectar_colisao():
             self.jogador.receber_dano()
+
+    def verificar_colisao_coletavel(self):
+
+        return pygame.Rect.colliderect(self.jogador.rect, self.coletavel.rect)
+    
