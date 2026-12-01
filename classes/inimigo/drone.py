@@ -1,19 +1,23 @@
 import math
+from constants import CHAO_Y, FPS
 from .inimigo import Inimigo
-from constants import CHAO_Y
 
 
 class Drone(Inimigo):
-    """Inimigo voador: voa em onda, mira no player, espera 0,5 s e ataca."""
+    """Inimigo voador: voa em onda, mira no player, espera e ataca."""
     PASTA = "drone"
     TOTAL_FRAMES = {"WALK": 4, "ATTACK": 3, "FALL": 2}
 
     ALTURA_ALVO = 50
-    VIDA_MAXIMA = 50
+    VIDA_MAXIMA = 25
     DANO = 1
     DISTANCIA_DETECCAO = 150       # só horizontal; o drone avisa de mais longe
-    ALCANCE_ATAQUE = 20
+    ALCANCE_ATAQUE = 15
     FRAMES_ATIVOS_ATAQUE = (1, 2)  # ajuste conforme a arte do ataque
+
+    VELOCIDADE_EXTRA = 2           # px/frame a mais que o cenário
+    ESPERA_ATAQUE = FPS // 2       # espera antes de atacar, em frames (30 = 0,5 s)
+    RECARGA = FPS                  # pausa depois de atacar, em frames (60 = 1 s)
 
     # --- voo ---
     ALTURA_PADRAO = 400            # linha do meio da onda (centro do drone, em y)
@@ -23,15 +27,15 @@ class Drone(Inimigo):
     VELOCIDADE_RETORNO = 2         # px/frame ao voltar para a altura padrão
     VELOCIDADE_QUEDA = 10          # px/frame na animação de morte
 
-    def __init__(self, velocidade_extra=0):
-        super().__init__(velocidade_extra)
+    def __init__(self, velocidade_extra=None, direcao=-1):
+        super().__init__(velocidade_extra, direcao)
         self.tempo = 0
         self.altura_base = float(self.ALTURA_PADRAO)
         self.rect.centery = self.ALTURA_PADRAO
 
-    # ---------- detecção horizontal ----------
+    # ---------- detecção só na horizontal (ignora a altura) ----------
     def _viu(self, alvo):
-        zona = self.rect.inflate(self.DISTANCIA_DETECCAO * 2, 0)
+        zona = self._zona_frente()
         return zona.left < alvo.right and zona.right > alvo.left
 
     # ---------- continuidade da onda ----------

@@ -17,10 +17,14 @@ class Inimigo(GameObject):
     DISTANCIA_DETECCAO = 40
     ALCANCE_ATAQUE = 30
     FRAMES_ATIVOS_ATAQUE = (2, 3)
+    VELOCIDADE_EXTRA = 1            # px/frame a mais que o cenário (0 = "casado" com o fundo)
     ESPERA_ATAQUE = FPS // 2        # 0,5 s antes de atacar
     RECARGA = FPS                   # 1 s sem atacar depois de um ataque
     INTERVALO = {"WALK": 8, "ATTACK": 8, "FALL": 12}  # frames do jogo por frame de animação
-    VIRAR_SPRITES = False           # True se a arte olhar para o lado errado
+    VIRAR_SPRITES = False           # True se a arte original olhar para a DIREITA
+
+    ESQUERDA = -1
+    DIREITA = 1
 
     ANIMACAO_DO_ESTADO = {
         "ANDANDO": "WALK",
@@ -29,7 +33,8 @@ class Inimigo(GameObject):
         "MORRENDO": "FALL",
     }
 
-    _cache = {}  # sprites carregados 1 vez só e compartilhados entre os inimigos
+    _cache = {}          # sprites virados para a ESQUERDA (carregados 1 vez só)
+    _cache_direita = {}  # as mesmas animações espelhadas, para quem anda para a DIREITA
 
     # ---------- carregamento ----------
     @classmethod
@@ -45,7 +50,7 @@ class Inimigo(GameObject):
             lista = []
             for i in range(1, total + 1):
                 img = pygame.image.load(str(pasta / estado / f"{estado}_{i:02d}.png")).convert_alpha()
-                img = img.subsurface(img.get_bounding_rect()).copy()  # tira margem transparente
+                img = img.subsurface(img.get_bounding_rect(min_alpha=100)).copy()  # tira margem transparente
                 lista.append(img)
             recortados[estado] = lista
 
@@ -65,14 +70,33 @@ class Inimigo(GameObject):
         Inimigo._cache[cls.PASTA] = animacoes
         return animacoes
 
-    # ---------- criação ----------
-    def __init__(self, velocidade_extra=0):
-        self.animacoes = self._carregar_animacoes()
-        super().__init__(self.animacoes["WALK"][0])  # rect = tamanho total do robô
+    @classmethod
+    def _obter_animacoes(cls, direcao):
+        """Animações para a direção pedida. A versão da direita é o espelho da esquerda."""
+        esquerda = cls._carregar_animacoes()
+        if direcao == Inimigo.ESQUERDA:
+            return esquerda
 
-        self.rect.left = LARGURA          # nasce fora da tela, à direita
+        if cls.PASTA not in Inimigo._cache_direita:
+            Inimigo._cache_direita[cls.PASTA] = {
+                estado: [pygame.transform.flip(frame, True, False) for frame in frames]
+                for estado, frames in esquerda.items()
+            }
+        return Inimigo._cache_direita[cls.PASTA]
+
+    # ---------- criação ----------
+    def __init__(self, velocidade_extra=None, direcao=-1):
+        """direcao: -1 = anda para a esquerda (nasce à direita); 1 = anda para a direita (nasce à esquerda)."""
+        self.direcao = Inimigo.DIREITA if direcao == Inimigo.DIREITA else Inimigo.ESQUERDA
+        self.animacoes = self._obter_animacoes(self.direcao)
+        super().__init__(self.animacoes["WALK"][0])  # rect = tamanho total do inimigo
+
+        if self.direcao == Inimigo.ESQUERDA:
+            self.rect.left = LARGURA      # nasce fora da tela, à direita
+        else:
+            self.rect.right = 0           # nasce fora da tela, à esquerda
         self.rect.bottom = CHAO_Y
-        self.velocidade_extra = velocidade_extra
+        self.velocidade_extra = self.VELOCIDADE_EXTRA if velocidade_extra is None else velocidade_extra
 
         self.vida = self.VIDA_MAXIMA
         self.estado = "ANDANDO"
@@ -92,13 +116,14 @@ class Inimigo(GameObject):
     def atualizar(self, velocidade_mundo, alvo=None):
         """alvo = pygame.Rect do player (ou None)."""
         if self.estado == "ANDANDO":
-            self.rect.x -= velocidade_mundo + self.velocidade_extra
+            # esquerda: -(mundo + extra) | direita: +(mundo + extra)  -> mesma velocidade na tela
+            self.rect.x += self.direcao * (velocidade_mundo + self.velocidade_extra)
             if self.recarga > 0:
                 self.recarga -= 1
             elif alvo is not None and self._viu(alvo):
                 self._mudar_estado("PREPARANDO")
         else:
-            # parado: só acompanha o cenário
+            # parado: só acompanha o cenário (que sempre anda para a esquerda)
             self.rect.x -= velocidade_mundo
             if self.estado == "PREPARANDO":
                 self.contador_estado += 1
@@ -107,9 +132,16 @@ class Inimigo(GameObject):
 
         self._avancar_animacao()
 
+    def _zona_frente(self):
+        """Área na frente do inimigo (na direção em que ele anda) onde ele enxerga o player."""
+        if self.direcao == Inimigo.ESQUERDA:
+            return pygame.Rect(self.rect.left - self.DISTANCIA_DETECCAO, self.rect.top,
+                               self.rect.width + self.DISTANCIA_DETECCAO, self.rect.height)
+        return pygame.Rect(self.rect.left, self.rect.top,
+                           self.rect.width + self.DISTANCIA_DETECCAO, self.rect.height)
+
     def _viu(self, alvo):
-        zona = self.rect.inflate(self.DISTANCIA_DETECCAO * 2, 0)  # mesma altura do robô
-        return zona.colliderect(alvo)
+        return self._zona_frente().colliderect(alvo)
 
     def _mudar_estado(self, novo):
         self.estado = novo
@@ -143,7 +175,6 @@ class Inimigo(GameObject):
 
     # ---------- combate ----------
     def obter_dados_ataque(self):
-        
         ativo = (
             self.estado == "ATACANDO"
             and self.indice_frame in self.FRAMES_ATIVOS_ATAQUE
@@ -151,8 +182,13 @@ class Inimigo(GameObject):
         )
         hitbox = None
         if ativo:
+            # o golpe sai pela frente: esquerda = antes do rect, direita = depois do rect
+            if self.direcao == Inimigo.ESQUERDA:
+                x = self.rect.left - self.ALCANCE_ATAQUE
+            else:
+                x = self.rect.left
             hitbox = pygame.Rect(
-                self.rect.left - self.ALCANCE_ATAQUE, self.rect.top,
+                x, self.rect.top,
                 self.rect.width + self.ALCANCE_ATAQUE, self.rect.height,
             )
         return {"ativo": ativo, "hitbox": hitbox, "dano": self.DANO}
@@ -171,7 +207,10 @@ class Inimigo(GameObject):
 
     # ---------- remoção ----------
     def saiu_da_tela(self):
-        return self.rect.right < 0
+        if self.direcao == Inimigo.ESQUERDA:
+            return self.rect.right < 0
+        # direita: saiu pela borda direita (ou ficou muito para trás do cenário)
+        return self.rect.left > LARGURA or self.rect.right < -300
 
     def deve_remover(self):
         return self.saiu_da_tela() or self.removivel

@@ -14,6 +14,12 @@ class Main:
     TIPOS_INIMIGOS = [Aspirador, Drone, Humanoide]
     MAX_INIMIGOS = 3
 
+    # --- spawn dos inimigos (mexa aqui para ajustar a dificuldade) ---
+    SPAWN_MIN = 2 * FPS          # espera mínima entre inimigos: 2 s
+    SPAWN_MAX = 4 * FPS          # espera máxima entre inimigos: 4 s
+    DISTANCIA_MINIMA_SPAWN = 450 # não nasce outro do mesmo lado se o último ainda estiver a menos de 450 px da borda
+    CHANCE_DIREITA = 0.25        # chance de o inimigo vir pela esquerda, andando para a direita (0 = nunca)
+
     def __init__(self, player, interface, tela):
         self.inimigos = []
         self.player = player
@@ -24,10 +30,21 @@ class Main:
         self.tela = tela
         self.velocidade_mundo = 3
         self.tempo_espera = 0
-        self.ESPERA_FRAMES = random.randint(FPS, FPS * 3)
+        self.ESPERA_FRAMES = random.randint(self.SPAWN_MIN, self.SPAWN_MAX)
         self.cenario1 = Cenario(0, 0)
         self.cenario2 = Cenario(0, 0)
         self.cenario2.rect.x = self.cenario1.rect.right
+
+    def lado_livre(self, direcao):
+        """False se já existe um inimigo do mesmo lado ainda perto da borda onde o novo nasceria."""
+        for inimigo in self.inimigos:
+            if inimigo.direcao != direcao:
+                continue
+            if direcao == -1 and inimigo.rect.left > LARGURA - self.DISTANCIA_MINIMA_SPAWN:
+                return False
+            if direcao == 1 and inimigo.rect.right < self.DISTANCIA_MINIMA_SPAWN:
+                return False
+        return True
 
     def coordena_inimigo(self):
         for inimigo in self.inimigos[:]:
@@ -37,10 +54,12 @@ class Main:
 
         self.tempo_espera += 1
         if self.tempo_espera >= self.ESPERA_FRAMES:
-            if len(self.inimigos) < self.MAX_INIMIGOS:
-                self.inimigos.append(random.choice(self.TIPOS_INIMIGOS)())
+            direcao = 1 if random.random() < self.CHANCE_DIREITA else -1
+            if len(self.inimigos) < self.MAX_INIMIGOS and self.lado_livre(direcao):
+                tipo = random.choice(self.TIPOS_INIMIGOS)
+                self.inimigos.append(tipo(direcao=direcao))
             self.tempo_espera = 0
-            self.ESPERA_FRAMES = random.randint(FPS, FPS * 3)
+            self.ESPERA_FRAMES = random.randint(self.SPAWN_MIN, self.SPAWN_MAX)
 
     def coordena_colisoes(self):
         for inimigo in self.inimigos:
@@ -82,7 +101,7 @@ class Main:
 
             if self.coletavel.atualizar():
                 self.coletavel = None
-            
+
 
         self.coordena_inimigo()
         self.player.atualizar(pygame.key.get_pressed(), dt)
