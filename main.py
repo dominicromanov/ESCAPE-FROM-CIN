@@ -25,7 +25,7 @@ class Main:
         self.player = player
         self.player.vida_maxima = 3
         self.player.vida = self.player.vida_maxima
-        self.coletavel = Coletaveis(LARGURA + 640, ALTURA//2 ) #define a posição do coletavel
+        self.coletavel = [Coletaveis('vida', LARGURA + 640, ALTURA // 2), Coletaveis('letraC', LARGURA + 1000, ALTURA // 2 - 80), Coletaveis('letraI', LARGURA + 1400, ALTURA // 2), Coletaveis('letraN', LARGURA + 1800, ALTURA // 2 + 80)]
         self.interface = interface
         self.tela = tela
         self.velocidade_mundo = 3
@@ -69,13 +69,31 @@ class Main:
             colisor.verificar_colisao_corpo()
 
         #precisamos conferir se o coletável ainda exiset antes de testar as colisões
-        if self.coletavel is not None:
+        if self.coletavel:
             colidiu = Colision(self.player, None, self.coletavel)
+            coletavel_atingido = colidiu.verificar_colisao_coletavel()
 
-            if colidiu.verificar_colisao_coletavel():
-                #o min estabelece um teto de vida o que permite com que não ultrapasse
-                self.player.vida = min(self.player.vida + 1, self.player.vida_maxima)
-                self.coletavel = None
+            if coletavel_atingido is not None:
+
+                tipo = coletavel_atingido.tipo_coletavel
+
+                if tipo == 'vida':
+                    self.player.vida = min(
+                        self.player.vida + 1,
+                        self.player.vida_maxima
+                    )
+                    self.interface.itens_vida += 1
+
+                elif tipo == 'letraC':
+                    self.interface.letras["C"] = True
+
+                elif tipo == 'letraI':
+                    self.interface.letras["I"] = True
+
+                elif tipo == 'letraN':
+                    self.interface.letras["N"] = True
+
+                self.coletavel.remove(coletavel_atingido)
 
 
 
@@ -83,8 +101,8 @@ class Main:
         self.cenario1.desenha_cenario(self.tela)
         self.cenario2.desenha_cenario(self.tela)
 
-        if self.coletavel is not None:
-            self.coletavel.desenhar_coletavel(tela)
+        for coletaveis in self.coletavel:
+            coletaveis.desenhar_coletavel(tela)
 
         for inimigo in self.inimigos:
             inimigo.desenhar(self.tela)
@@ -97,10 +115,10 @@ class Main:
         self.cenario2.atualizar(self.cenario1)
 
         #A mesma lógica da colisão se aplica aqui
-        if self.coletavel is not None:
+        for coletaveis in self.coletavel[:]:
 
-            if self.coletavel.atualizar():
-                self.coletavel = None
+            if coletaveis.atualizar():
+                self.coletavel.remove(coletaveis)
 
 
         self.coordena_inimigo()

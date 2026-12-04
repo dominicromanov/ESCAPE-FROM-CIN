@@ -2,15 +2,23 @@ import pygame
 
 class Coletaveis(pygame.sprite.Sprite):
 
-    def __init__(self, x, y):
+    def __init__(self, tipo_coletavel, x, y):
         super().__init__()
+        self.tipo_coletavel = tipo_coletavel
 
-        self.image = pygame.image.load('assets/coletaveis/coracao.png')
-        self.image = pygame.transform.scale(self.image, (58, 58))
-        self.rect = self.image.get_rect()
+        coletaveis_dicio = {'vida': 'assets/coletaveis/coracao.png',
+                            'letraC':'assets/coletaveis/letra_c.png',
+                            'letraI':'assets/coletaveis/letra_i.png',
+                            'letraN':'assets/coletaveis/letra_n.png' }
 
-        self.rect.x = x
-        self.rect.y = y
+        if tipo_coletavel in coletaveis_dicio:
+
+            self.image = pygame.image.load(coletaveis_dicio[tipo_coletavel])
+            self.image = pygame.transform.scale(self.image, (58, 58))
+            self.rect = self.image.get_rect()
+
+            self.rect.x = x
+            self.rect.y = y
 
 
     def desenhar_coletavel(self, tela):

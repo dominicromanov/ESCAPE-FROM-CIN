@@ -42,6 +42,8 @@ class Colision:
             self.jogador.receber_dano()
 
     def verificar_colisao_coletavel(self):
+        for coletavel in self.coletavel:
+            if self.jogador.rect.colliderect(coletavel.rect):
+                return coletavel
 
-        return pygame.Rect.colliderect(self.jogador.rect, self.coletavel.rect)
-    
+        return None
