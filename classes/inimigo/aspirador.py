@@ -16,4 +16,5 @@ class Aspirador(Inimigo):
 
     VELOCIDADE_EXTRA = 1        # px/frame a mais que o cenário (0 = parado em relação ao chão)
     ESPERA_ATAQUE = FPS // 2    # espera antes de atacar, em frames (30 = 0,5 s)
-    RECARGA = FPS               # pausa depois de atacar, em frames (60 = 1 s)
+    RECARGA = FPS      
+    SOM_ATAQUE = "ataque_aspirador.wav"         # pausa depois de atacar, em frames (60 = 1 s)

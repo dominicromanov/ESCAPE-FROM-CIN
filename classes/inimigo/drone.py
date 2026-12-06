@@ -26,6 +26,7 @@ class Drone(Inimigo):
     VELOCIDADE_MIRA = 3            # px/frame ao descer até o player
     VELOCIDADE_RETORNO = 2         # px/frame ao voltar para a altura padrão
     VELOCIDADE_QUEDA = 10          # px/frame na animação de morte
+    SOM_ATAQUE = "ataque_drone.wav"
 
     def __init__(self, velocidade_extra=None, direcao=-1):
         super().__init__(velocidade_extra, direcao)

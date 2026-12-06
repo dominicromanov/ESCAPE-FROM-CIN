@@ -8,6 +8,7 @@ from classes.interface import Interface
 from classes.cenario import Cenario
 from utils.colision import Colision  # <-- Importação atualizada
 from sys import exit
+from utils.audio import tocar_musica, tocar_som 
 
 
 class Main:
@@ -93,6 +94,7 @@ class Main:
                 elif tipo == 'letraN':
                     self.interface.letras["N"] = True
 
+                tocar_som("coletar_vida.wav")  # toca uma vez por item pego
                 self.coletavel.remove(coletavel_atingido)
 
 
@@ -102,7 +104,7 @@ class Main:
         self.cenario2.desenha_cenario(self.tela)
 
         for coletaveis in self.coletavel:
-            coletaveis.desenhar_coletavel(tela)
+            coletaveis.desenhar_coletavel(self.tela)
 
         for inimigo in self.inimigos:
             inimigo.desenhar(self.tela)
@@ -128,6 +130,7 @@ class Main:
 
 
 pygame.init()
+tocar_musica("tema.ogg")
 tela = pygame.display.set_mode((LARGURA, ALTURA))
 
 jogador = Player()

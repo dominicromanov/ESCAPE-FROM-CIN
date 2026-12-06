@@ -1,5 +1,6 @@
 import math
 import pygame
+from utils.audio import tocar_som
 
 from classes.game_object import GameObject
 from constants import LARGURA, ALTURA, FPS, CHAO_Y
@@ -364,6 +365,7 @@ class Player(GameObject):
         self._alvos_atingidos_no_ataque.clear()
         # Começa a animação de ataque desde a primeira imagem.
         self.animacao.iniciar_ataque(agora)
+        tocar_som("ataque_player.wav")
         return True
 
 
@@ -415,6 +417,7 @@ class Player(GameObject):
 
     # Recebe dano de um inimigo e informa se o personagem morreu.
     def receber_dano(self, quantidade=1):
+        vida_antes = self.vida
         # Cada dano válido remove uma vida, independentemente do valor.
         # Aceita números, mas não aceita textos ou True/False.
         valido = isinstance(quantidade, (int, float)) and not isinstance(quantidade, bool)
@@ -429,6 +432,9 @@ class Player(GameObject):
             self.ultimo_dano_tempo = pygame.time.get_ticks()
             if not self.esta_vivo:
                 self._limpar_ataque()
+        # Toca o som só quando perdeu vida de verdade (não durante a invulnerabilidade).
+        if self.vida < vida_antes:
+            tocar_som("morte_player.wav" if not self.esta_vivo else "dano_player.wav")
         if not self.esta_vivo:
             self._intencao_agachar = False
             self._definir_movimento(0)

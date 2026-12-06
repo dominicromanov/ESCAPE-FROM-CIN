@@ -1,5 +1,6 @@
 from pathlib import Path
 import pygame
+from utils.audio import tocar_som
 
 from classes.game_object import GameObject
 from constants import LARGURA, CHAO_Y, FPS
@@ -25,6 +26,8 @@ class Inimigo(GameObject):
 
     ESQUERDA = -1
     DIREITA = 1
+    SOM_ATAQUE = None
+    SOM_MORTE = "morte_inimigo.wav"
 
     ANIMACAO_DO_ESTADO = {
         "ANDANDO": "WALK",
@@ -150,6 +153,10 @@ class Inimigo(GameObject):
         self.contador_estado = 0
         if novo == "ATACANDO":
             self.ja_acertou = False
+        if self.SOM_ATAQUE:
+            tocar_som(self.SOM_ATAQUE)
+        elif novo == "MORRENDO":
+            tocar_som(self.SOM_MORTE)
 
     def _avancar_animacao(self):
         nome = self.ANIMACAO_DO_ESTADO[self.estado]
