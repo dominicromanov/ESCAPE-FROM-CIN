@@ -9,6 +9,7 @@ from classes.cenario import Cenario
 from utils.colision import Colision  # <-- Importação atualizada
 from sys import exit
 from utils.audio import tocar_musica, tocar_som 
+from classes.menu import Menu
 
 class Main:
     TIPOS_INIMIGOS = [Aspirador, Drone, Humanoide]
@@ -162,47 +163,62 @@ pygame.init()
 tocar_musica("tema.ogg")
 tela = pygame.display.set_mode((LARGURA, ALTURA))
 
-jogador = Player()
-interfaces = Interface()
-
-inicio = Main(jogador, interfaces, tela)
+menu = Menu(tela)
+inicio = None
 
 relogio = pygame.time.Clock()
 pygame.display.set_caption('Escape from CIn')
 
 rodando = True
+
 while rodando:
     for evento in pygame.event.get():
 
         if evento.type == pygame.QUIT:
             rodando = False
 
-        # detecta clique esquerdo do mouse
+        # Estamos no menu
+        elif inicio is None:
+
+            acao = menu.tratar_evento(evento)
+
+            if acao == "jogar":
+                jogador = Player()
+                interfaces = Interface()
+                inicio = Main(jogador, interfaces, tela)
+
+            elif acao == "sair":
+                rodando = False
+
+        # Estamos no gameplay ou tela final
         elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
 
             if inicio.estado in ("vitoria", "derrota"):
 
-                # verifica se clicou em Retry
-                if inicio.interface.retry_rect is not None:
-                    if inicio.interface.retry_rect.collidepoint(evento.pos):
+                retry_rect = inicio.interface.retry_rect
+                quit_rect = inicio.interface.quit_rect
 
-                        jogador = Player()
-                        interfaces = Interface()
-                        inicio = Main(jogador, interfaces, tela)
+                if retry_rect is not None and retry_rect.collidepoint(evento.pos):
 
-                # verifica se clicou em Quit
-                if inicio.estado in ("vitoria", "derrota"):
-                    if inicio.interface.quit_rect is not None:
-                        if inicio.interface.quit_rect.collidepoint(evento.pos):
-                            rodando = False
+                    jogador = Player()
+                    interfaces = Interface()
+                    inicio = Main(jogador, interfaces, tela)
+
+                elif quit_rect is not None and quit_rect.collidepoint(evento.pos):
+                    rodando = False
 
     if not rodando:
         break
 
     dt = relogio.tick(FPS)
 
-    inicio.atualizar(dt / 1000)
-    inicio.desenhar()
+    # Desenha o menu ou o jogo
+    if inicio is None:
+        menu.desenhar()
+
+    else:
+        inicio.atualizar(dt / 1000)
+        inicio.desenhar()
 
     pygame.display.flip()
 
