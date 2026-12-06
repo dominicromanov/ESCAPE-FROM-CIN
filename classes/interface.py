@@ -1,7 +1,7 @@
 import os
 import pygame
 
-from constants import LARGURA, IMAGES_PATH
+from constants import ALTURA, LARGURA, IMAGES_PATH
 
 
 class Interface:
@@ -12,10 +12,12 @@ class Interface:
         self.itens_velocidade = 0
         self.letras = {"C": False, "I": False, "N": False}
         self.inicio = pygame.time.get_ticks()
+       
 
         pasta_projeto = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         pasta_imagens = os.path.join(pasta_projeto, IMAGES_PATH)
         pasta_fontes = os.path.join(pasta_projeto, "assets", "fontes")
+        pasta_telas = os.path.join(pasta_imagens, "TELAS")
 
         # Fontes
         caminho_fonte = os.path.join(pasta_fontes, "Exo2.ttf")
@@ -60,6 +62,33 @@ class Interface:
                     tamanho = (30, 30)
 
                 self.icones[nome] = pygame.transform.smoothscale(imagem, tamanho)
+
+        #aqui se aplica as alterações referentes a tela de sucess e game over
+        self.telas_finais = {}
+
+        for nome in ("vitoria", "derrota"):
+            caminho = os.path.join(pasta_telas, f"{nome}.png")
+            imagem = pygame.image.load(caminho).convert_alpha()
+
+            self.telas_finais[nome] = pygame.transform.scale(
+                imagem, (650, 587)
+            )
+
+
+        # Botões das telas finais
+        self.botoes_finais = {}
+
+        for nome in ("retry", "quit"):
+            caminho = os.path.join(pasta_telas, f"botao_{nome}.png")
+            imagem = pygame.image.load(caminho).convert_alpha()
+
+            self.botoes_finais[nome] = pygame.transform.scale(
+                imagem, (220, 74)
+            )
+
+        self.retry_rect = None
+        self.quit_rect = None
+        
 
     def atualizar(self):
         self.vidas = max(0, min(self.vidas, self.vidas_maximas))
@@ -226,4 +255,35 @@ class Interface:
             f"{coletadas}/3 letras",
             x + 885, y + 40,
             self.fonte
+        )
+
+    def desenhar_tela_final(self, tela, estado):
+
+        # Desenha a tela de vitória ou derrota
+        imagem = self.telas_finais[estado]
+
+        imagem_rect = imagem.get_rect(
+            center=(LARGURA // 2, ALTURA // 2)
+        )
+
+        tela.blit(imagem, imagem_rect)
+
+        # Botão Retry
+        self.retry_rect = self.botoes_finais["retry"].get_rect(
+            center=(LARGURA // 2 - 125, ALTURA // 2 + 205)
+        )
+
+        tela.blit(
+            self.botoes_finais["retry"],
+            self.retry_rect
+        )
+
+        # Botão Quit
+        self.quit_rect = self.botoes_finais["quit"].get_rect(
+            center=(LARGURA // 2 + 125, ALTURA // 2 + 205)
+        )
+
+        tela.blit(
+            self.botoes_finais["quit"],
+            self.quit_rect
         )

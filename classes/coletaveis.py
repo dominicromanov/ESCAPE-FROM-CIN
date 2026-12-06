@@ -7,6 +7,7 @@ class Coletaveis(pygame.sprite.Sprite):
         self.tipo_coletavel = tipo_coletavel
 
         coletaveis_dicio = {'vida': 'assets/coletaveis/coracao.png',
+                            'velocidade': 'assets/coletaveis/velocidade.png',
                             'letraC':'assets/coletaveis/letra_c.png',
                             'letraI':'assets/coletaveis/letra_i.png',
                             'letraN':'assets/coletaveis/letra_n.png' }

@@ -10,7 +10,6 @@ from utils.colision import Colision  # <-- Importação atualizada
 from sys import exit
 from utils.audio import tocar_musica, tocar_som 
 
-
 class Main:
     TIPOS_INIMIGOS = [Aspirador, Drone, Humanoide]
     MAX_INIMIGOS = 3
@@ -26,9 +25,10 @@ class Main:
         self.player = player
         self.player.vida_maxima = 3
         self.player.vida = self.player.vida_maxima
-        self.coletavel = [Coletaveis('vida', LARGURA + 640, ALTURA // 2), Coletaveis('letraC', LARGURA + 1000, ALTURA // 2 - 80), Coletaveis('letraI', LARGURA + 1400, ALTURA // 2), Coletaveis('letraN', LARGURA + 1800, ALTURA // 2 + 80)]
+        self.coletavel = [Coletaveis('vida', LARGURA + 2640, ALTURA // 2), Coletaveis('letraC', LARGURA + 4000, ALTURA // 2 - 80),Coletaveis('letraI', LARGURA + 4400, ALTURA // 2), Coletaveis('velocidade', LARGURA + 2300, ALTURA//2),Coletaveis('letraN', LARGURA + 4800, ALTURA // 2 + 80)]
         self.interface = interface
         self.tela = tela
+        self.estado = 'jogando'
         self.velocidade_mundo = 3
         self.tempo_espera = 0
         self.ESPERA_FRAMES = random.randint(self.SPAWN_MIN, self.SPAWN_MAX)
@@ -69,7 +69,7 @@ class Main:
             colisor.verificar_ataque_inimigo()
             colisor.verificar_colisao_corpo()
 
-        #precisamos conferir se o coletável ainda exiset antes de testar as colisões
+        #precisamos conferir se o coletável ainda existe antes de testar as colisões
         if self.coletavel:
             colidiu = Colision(self.player, None, self.coletavel)
             coletavel_atingido = colidiu.verificar_colisao_coletavel()
@@ -85,6 +85,10 @@ class Main:
                     )
                     self.interface.itens_vida += 1
 
+                elif tipo == 'velocidade':
+                    self.velocidade_mundo +=4
+                    self.interface.itens_velocidade +=1
+
                 elif tipo == 'letraC':
                     self.interface.letras["C"] = True
 
@@ -94,29 +98,54 @@ class Main:
                 elif tipo == 'letraN':
                     self.interface.letras["N"] = True
 
-                tocar_som("coletar_vida.wav")  # toca uma vez por item pego
                 self.coletavel.remove(coletavel_atingido)
 
 
 
     def desenhar(self):
-        self.cenario1.desenha_cenario(self.tela)
-        self.cenario2.desenha_cenario(self.tela)
 
-        for coletaveis in self.coletavel:
-            coletaveis.desenhar_coletavel(self.tela)
+        #garante que será executado apenas se estivermos no estado de jogando
+        if self.estado == "jogando":
 
-        for inimigo in self.inimigos:
-            inimigo.desenhar(self.tela)
+            self.cenario1.desenha_cenario(self.tela)
+            self.cenario2.desenha_cenario(self.tela)
 
-        self.player.desenhar(self.tela)
-        self.interface.desenhar(self.tela)
+            for coletaveis in self.coletavel:
+                coletaveis.desenhar_coletavel(self.tela)
+
+            for inimigo in self.inimigos:
+                inimigo.desenhar(self.tela)
+
+            self.player.desenhar(self.tela)
+            self.interface.desenhar(self.tela)
+
+        else:
+
+            self.tela.fill((12, 5, 30))
+
+            self.interface.desenhar_tela_final(
+                self.tela,
+                self.estado
+            )
+
+    #define o estado do jogo com base na vida e se coletou as letras
+    def verificar_estado(self):
+        if self.player.vida <= 0:
+            self.estado = 'derrota'
+
+        elif all(self.interface.letras.values()):
+            self.estado = 'vitoria'
+
 
     def atualizar(self, dt):
+        if self.estado != 'jogando':
+            return
+        
         self.cenario1.atualizar(self.cenario2)
         self.cenario2.atualizar(self.cenario1)
 
-        #A mesma lógica da colisão se aplica aqui
+
+        #percorre toda a lista de coletáveis
         for coletaveis in self.coletavel[:]:
 
             if coletaveis.atualizar():
@@ -127,7 +156,7 @@ class Main:
         self.player.atualizar(pygame.key.get_pressed(), dt)
         self.coordena_colisoes()
         self.interface.vidas = self.player.vida
-
+        self.verificar_estado()
 
 pygame.init()
 tocar_musica("tema.ogg")
@@ -144,13 +173,37 @@ pygame.display.set_caption('Escape from CIn')
 rodando = True
 while rodando:
     for evento in pygame.event.get():
+
         if evento.type == pygame.QUIT:
             rodando = False
+
+        # detecta clique esquerdo do mouse
+        elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+
+            if inicio.estado in ("vitoria", "derrota"):
+
+                # verifica se clicou em Retry
+                if inicio.interface.retry_rect is not None:
+                    if inicio.interface.retry_rect.collidepoint(evento.pos):
+
+                        jogador = Player()
+                        interfaces = Interface()
+                        inicio = Main(jogador, interfaces, tela)
+
+                # verifica se clicou em Quit
+                if inicio.estado in ("vitoria", "derrota"):
+                    if inicio.interface.quit_rect is not None:
+                        if inicio.interface.quit_rect.collidepoint(evento.pos):
+                            rodando = False
+
+    if not rodando:
+        break
 
     dt = relogio.tick(FPS)
 
     inicio.atualizar(dt / 1000)
     inicio.desenhar()
+
     pygame.display.flip()
 
 pygame.quit()
