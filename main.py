@@ -28,6 +28,8 @@ class Main:
         self.player.vida_maxima = 3
         self.player.vida = self.player.vida_maxima
         self.coletavel = []
+        self.tempo_inicio_vitoria = None
+        self.ESPERA_VITORIA = 1000
 
         self.SPAWN_MIN_COLETAVEL = 5 * FPS
         self.SPAWN_MAX_COLETAVEL = 9 * FPS
@@ -159,6 +161,8 @@ class Main:
 
     def atualizar_spawn_coletaveis(self):
         if self.estado != 'jogando':
+            self.tempo_inicio_vitoria = None
+            self.ESPERA_VITORIA = 2000
             return
 
         self.tempo_espera_coletavel += 1
@@ -200,8 +204,17 @@ class Main:
     def verificar_estado(self):
         if self.player.vida <= 0:
             self.estado = 'derrota'
+
         elif all(self.interface.letras.values()):
-            self.estado = 'vitoria'
+            if self.tempo_inicio_vitoria is None:
+                self.tempo_inicio_vitoria = pygame.time.get_ticks()
+
+    def atualizar_vitoria(self):
+        if self.tempo_inicio_vitoria is not None:
+            tempo_atual = pygame.time.get_ticks()
+
+            if tempo_atual - self.tempo_inicio_vitoria >= self.ESPERA_VITORIA:
+                self.estado = 'vitoria'
 
     def atualizar(self, dt):
         if self.estado != 'jogando':
@@ -222,7 +235,8 @@ class Main:
         self.coordena_colisoes()
         self.interface.vidas = self.player.vida
         self.verificar_estado()
-
+        self.verificar_estado()
+        self.atualizar_vitoria()
 
 pygame.init()
 tocar_musica("tema.ogg")
