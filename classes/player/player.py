@@ -37,6 +37,8 @@ class Player(GameObject):
     # Configura tudo que o personagem precisa quando nasce.
     def __init__(self, x=100, y=None):
         self.animacao = PlayerAnimation()
+
+    
         # Chama a classe GameObject da equipe usando a primeira imagem do Player parado.
         super().__init__(self.animacoes["STOP"][0])
 
@@ -524,25 +526,47 @@ class Player(GameObject):
         self.atualizar_animacao()
 
 
-
-
-
     # ==================== DESENHO NA TELA ====================
 
     # Mostra o personagem na tela e, se solicitado, suas caixas de colisão.
     def desenhar(self, tela, depuracao=False):
+
         self._atualizar_imagem_atual()
-        # Centraliza a imagem na largura da caixa do corpo.
-        x = self.rect.centerx - self.imagem.get_width() // 2
-        # Alinha a parte de baixo da imagem com os pés.
-        y = self.rect.bottom - self.imagem.get_height()
-        # blit coloca a imagem do Player na tela na posição calculada.
-        tela.blit(self.imagem, (x, y))
-        # Modo de teste: mostra as caixas para conferir as colisões.
+
+        imagem_desenho = self.imagem
+
+        if self.invulneravel:
+
+            tempo_decorrido = pygame.time.get_ticks() - self.ultimo_dano_tempo
+
+            # Alterna entre visível e invisível a cada 100 ms.
+            fase_piscar = (tempo_decorrido // 100) % 2
+
+            if fase_piscar == 1:
+                imagem_desenho = None
+
+            else:
+                # Cria uma cópia para não alterar o sprite original.
+                imagem_desenho = self.imagem.copy()
+
+                # Aplica uma tonalização vermelha.
+                imagem_desenho.fill(
+                    (255, 70, 70, 255),
+                    special_flags=pygame.BLEND_RGBA_MULT
+                )
+
+        if imagem_desenho is not None:
+
+            x = self.rect.centerx - imagem_desenho.get_width() // 2
+            y = self.rect.bottom - imagem_desenho.get_height()
+
+            tela.blit(imagem_desenho, (x, y))
+
         if depuracao:
-            # Amarelo quando protegido, verde normalmente.
+
             cor = (255, 220, 0) if self.invulneravel else (0, 255, 0)
+
             pygame.draw.rect(tela, cor, self.rect, 2)
+
             if self.hitbox_ataque is not None:
-                # Vermelho para a caixa do golpe. O 2 é a espessura do contorno.
                 pygame.draw.rect(tela, (255, 50, 50), self.hitbox_ataque, 2)

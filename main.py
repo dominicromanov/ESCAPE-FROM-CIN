@@ -8,8 +8,9 @@ from classes.interface import Interface
 from classes.cenario import Cenario
 from utils.colision import Colision  # <-- Importação atualizada
 from sys import exit
-from utils.audio import tocar_musica, tocar_som 
+from utils.audio import tocar_musica, tocar_som
 from classes.menu import Menu
+
 
 class Main:
     TIPOS_INIMIGOS = [Aspirador, Drone, Humanoide]
@@ -26,7 +27,18 @@ class Main:
         self.player = player
         self.player.vida_maxima = 3
         self.player.vida = self.player.vida_maxima
-        self.coletavel = [Coletaveis('vida', LARGURA + 2640, ALTURA // 2), Coletaveis('letraC', LARGURA + 4000, ALTURA // 2 - 80),Coletaveis('letraI', LARGURA + 4400, ALTURA // 2), Coletaveis('velocidade', LARGURA + 2300, ALTURA//2),Coletaveis('letraN', LARGURA + 4800, ALTURA // 2 + 80)]
+        self.coletavel = []
+
+        self.SPAWN_MIN_COLETAVEL = 5 * FPS
+        self.SPAWN_MAX_COLETAVEL = 9 * FPS
+        self.tempo_espera_coletavel = 0
+        self.bonus_iniciais = ['vida', 'velocidade']
+
+        self.ESPERA_COLETAVEL = random.randint(
+            self.SPAWN_MIN_COLETAVEL,
+            self.SPAWN_MAX_COLETAVEL
+        )
+
         self.interface = interface
         self.tela = tela
         self.estado = 'jogando'
@@ -70,13 +82,12 @@ class Main:
             colisor.verificar_ataque_inimigo()
             colisor.verificar_colisao_corpo()
 
-        #precisamos conferir se o coletável ainda existe antes de testar as colisões
+        # Precisamos conferir se o coletável ainda existe antes de testar as colisões.
         if self.coletavel:
             colidiu = Colision(self.player, None, self.coletavel)
             coletavel_atingido = colidiu.verificar_colisao_coletavel()
 
             if coletavel_atingido is not None:
-
                 tipo = coletavel_atingido.tipo_coletavel
 
                 if tipo == 'vida':
@@ -87,8 +98,8 @@ class Main:
                     self.interface.itens_vida += 1
 
                 elif tipo == 'velocidade':
-                    self.velocidade_mundo +=4
-                    self.interface.itens_velocidade +=1
+                    self.velocidade_mundo += 4
+                    self.interface.itens_velocidade += 1
 
                 elif tipo == 'letraC':
                     self.interface.letras["C"] = True
@@ -101,13 +112,72 @@ class Main:
 
                 self.coletavel.remove(coletavel_atingido)
 
+    def gerar_coletavel(self):
+        # Enquanto houver bônus na fila, eles saem primeiro e na ordem fixa.
+        if self.bonus_iniciais:
+            tipo = self.bonus_iniciais.pop(0)
+        else:
+            # Depois disso, só letras: sorteia entre as que ainda faltam.
+            letras_disponiveis = [
+                f'letra{letra}'
+                for letra in 'CIN'
+                if not self.interface.letras[letra]
+            ]
 
+            # Evita gerar outra cópia de uma letra que já está na tela.
+            letras_na_tela = [
+                getattr(coletavel, 'tipo_coletavel', None)
+                for coletavel in self.coletavel
+            ]
+
+            letras_disponiveis = [
+                letra for letra in letras_disponiveis
+                if letra not in letras_na_tela
+            ]
+
+            # Se não há letra para gerar agora, não gera nada.
+            if not letras_disponiveis:
+                return
+
+            tipo = random.choice(letras_disponiveis)
+
+        # Escolhe diretamente uma das três alturas possíveis.
+        y = random.choice([
+            ALTURA // 2 - 80,
+            ALTURA // 2,
+            ALTURA // 2 + 80
+        ])
+
+        # Cria o coletável depois da borda direita da tela.
+        novo_coletavel = Coletaveis(
+            tipo,
+            LARGURA + 100,
+            y
+        )
+
+        self.coletavel.append(novo_coletavel)
+
+    def atualizar_spawn_coletaveis(self):
+        if self.estado != 'jogando':
+            return
+
+        self.tempo_espera_coletavel += 1
+
+        if self.tempo_espera_coletavel >= self.ESPERA_COLETAVEL:
+            self.gerar_coletavel()
+
+            # Reinicia o contador.
+            self.tempo_espera_coletavel = 0
+
+            # Sorteia um novo intervalo.
+            self.ESPERA_COLETAVEL = random.randint(
+                self.SPAWN_MIN_COLETAVEL,
+                self.SPAWN_MAX_COLETAVEL
+            )
 
     def desenhar(self):
-
-        #garante que será executado apenas se estivermos no estado de jogando
+        # Garante que será executado apenas se estivermos no estado de jogando.
         if self.estado == "jogando":
-
             self.cenario1.desenha_cenario(self.tela)
             self.cenario2.desenha_cenario(self.tela)
 
@@ -119,45 +189,40 @@ class Main:
 
             self.player.desenhar(self.tela)
             self.interface.desenhar(self.tela)
-
         else:
-
             self.tela.fill((12, 5, 30))
-
             self.interface.desenhar_tela_final(
                 self.tela,
                 self.estado
             )
 
-    #define o estado do jogo com base na vida e se coletou as letras
+    # Define o estado do jogo com base na vida e se coletou as letras.
     def verificar_estado(self):
         if self.player.vida <= 0:
             self.estado = 'derrota'
-
         elif all(self.interface.letras.values()):
             self.estado = 'vitoria'
-
 
     def atualizar(self, dt):
         if self.estado != 'jogando':
             return
-        
+
         self.cenario1.atualizar(self.cenario2)
         self.cenario2.atualizar(self.cenario1)
 
-
-        #percorre toda a lista de coletáveis
+        # Percorre toda a lista de coletáveis.
         for coletaveis in self.coletavel[:]:
-
             if coletaveis.atualizar():
                 self.coletavel.remove(coletaveis)
 
+        self.atualizar_spawn_coletaveis()
 
         self.coordena_inimigo()
         self.player.atualizar(pygame.key.get_pressed(), dt)
         self.coordena_colisoes()
         self.interface.vidas = self.player.vida
         self.verificar_estado()
+
 
 pygame.init()
 tocar_musica("tema.ogg")
@@ -173,13 +238,11 @@ rodando = True
 
 while rodando:
     for evento in pygame.event.get():
-
         if evento.type == pygame.QUIT:
             rodando = False
 
-        # Estamos no menu
+        # Estamos no menu.
         elif inicio is None:
-
             acao = menu.tratar_evento(evento)
 
             if acao == "jogar":
@@ -190,16 +253,13 @@ while rodando:
             elif acao == "sair":
                 rodando = False
 
-        # Estamos no gameplay ou tela final
+        # Estamos no gameplay ou tela final.
         elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
-
             if inicio.estado in ("vitoria", "derrota"):
-
                 retry_rect = inicio.interface.retry_rect
                 quit_rect = inicio.interface.quit_rect
 
                 if retry_rect is not None and retry_rect.collidepoint(evento.pos):
-
                     jogador = Player()
                     interfaces = Interface()
                     inicio = Main(jogador, interfaces, tela)
@@ -212,10 +272,9 @@ while rodando:
 
     dt = relogio.tick(FPS)
 
-    # Desenha o menu ou o jogo
+    # Desenha o menu ou o jogo.
     if inicio is None:
         menu.desenhar()
-
     else:
         inicio.atualizar(dt / 1000)
         inicio.desenhar()
