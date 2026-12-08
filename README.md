@@ -10,6 +10,7 @@
 | Nome do integrante 2 | A definir |
 | Nome do integrante 3 | A definir |
 | Nome do integrante 4 | A definir |
+| Nome do integrante 5 | A definir |
 
 ## Sobre o projeto
 
@@ -55,11 +56,14 @@ O projeto foi organizado de maneira modular, separando as responsabilidades entr
 | `main.py` | Controla a execução principal do jogo, coordenando os componentes e o fluxo da partida. |
 | `classes/` | Reúne as classes responsáveis pelas entidades e sistemas do jogo, como jogador, inimigos, cenário, interface e coletáveis. |
 | `classes/coletaveis.py` | Responsável pela criação, movimentação e gerenciamento dos itens coletáveis. |
+| `classes/cenario.py` | Define o sprite e a lógica de movimentação do cenário. |
 | `classes/interface.py` | Responsável pelos elementos visuais da interface e pelas informações da partida. |
+| `classes/menu.py` | Sprites e configurações do menu são implementadas. |
+| `classes/game_object` | Define as variáveis constantes que serão usadas por outras classes. |
 | `utils/colision.py` | Centraliza a lógica de detecção e tratamento das colisões. |
 | `assets/` | Armazena os recursos gráficos utilizados no jogo, como sprites, imagens e cenários. |
 
-*Observação: a estrutura deve ser ajustada para refletir todos os arquivos e diretórios presentes na versão final do repositório.*
+
 
 ## Tecnologias e ferramentas
 
