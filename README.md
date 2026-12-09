@@ -6,11 +6,11 @@
 
 | Integrante | Contribuição |
 |---|---|
-| Nome do integrante 1 | A definir |
-| Nome do integrante 2 | A definir |
-| Nome do integrante 3 | A definir |
-| Nome do integrante 4 | A definir |
-| Nome do integrante 5 | A definir |
+| André Luiz de Moura Botelho | A definir |
+| Dominic Romanov Barreto dos Santos | A definir |
+| Yuãn Rivke Miguel da Silva  | A definir |
+| Leonardo Alves Ribeiro | A definir |
+| Davi Tavares Leão de Carvalho Barros | A definir |
 
 ## Sobre o projeto
 
@@ -37,13 +37,20 @@ Abaixo estão algumas capturas de tela do jogo em funcionamento.
 
 ### Tela de jogo
 
+<img width="1272" height="715" alt="Captura de tela de 2026-12-08 15-46-47" src="https://github.com/user-attachments/assets/27e84409-5850-4ebd-bf22-b43008d72560" />
 
 ### Inimigos e sistema de coleta
+<img width="692" height="388" alt="enemycoins" src="https://github.com/user-attachments/assets/142d9231-270d-4a6a-8238-388de9acb89c" />
 
 
 ### Tela de vitória
+<img width="1279" height="695" alt="Captura de tela de 2026-12-08 21-18-55" src="https://github.com/user-attachments/assets/86e38f79-a8a3-4f51-a538-9677a31ea6c3" />
+
 
 ### Tela de derrota
+
+<img width="1279" height="695" alt="Captura de tela de 2026-12-08 21-19-14" src="https://github.com/user-attachments/assets/8a9ad767-3f9f-4078-acc2-fdad73d9aeb9" />
+
 
 ## Arquitetura do projeto
 
@@ -55,11 +62,13 @@ O projeto foi organizado de maneira modular, separando as responsabilidades entr
 |---|---|
 | `main.py` | Controla a execução principal do jogo, coordenando os componentes e o fluxo da partida. |
 | `classes/` | Reúne as classes responsáveis pelas entidades e sistemas do jogo, como jogador, inimigos, cenário, interface e coletáveis. |
-| `classes/coletaveis.py` | Responsável pela criação, movimentação e gerenciamento dos itens coletáveis. |
+| `classes/Inimigos` | Contém a lógica e implementação dos 3 tipos de inimigos. |
+| `classes/Player` | Parte responsável por carregar e definir a movimentação do personagem. |
 | `classes/cenario.py` | Define o sprite e a lógica de movimentação do cenário. |
+| `classes/coletaveis.py` | Responsável pela criação, movimentação e gerenciamento dos itens coletáveis. |
+| `classes/game_object` | Define as variáveis constantes que serão usadas por outras classes. |
 | `classes/interface.py` | Responsável pelos elementos visuais da interface e pelas informações da partida. |
 | `classes/menu.py` | Sprites e configurações do menu são implementadas. |
-| `classes/game_object` | Define as variáveis constantes que serão usadas por outras classes. |
 | `utils/colision.py` | Centraliza a lógica de detecção e tratamento das colisões. |
 | `assets/` | Armazena os recursos gráficos utilizados no jogo, como sprites, imagens e cenários. |
 
@@ -81,10 +90,11 @@ O desenvolvimento foi realizado de forma colaborativa, com as responsabilidades 
 
 | Integrante | Atividades realizadas |
 |---|---|
-| Nome do integrante 1 | Descrever as funcionalidades desenvolvidas. |
-| Nome do integrante 2 | Descrever as funcionalidades desenvolvidas. |
-| Nome do integrante 3 | Descrever as funcionalidades desenvolvidas. |
-| Nome do integrante 4 | Descrever as funcionalidades desenvolvidas. |
+| André Luiz de Moura Botelho | Descrever as funcionalidades desenvolvidas. |
+| Dominic Romanov Barreto dos Santos | Descrever as funcionalidades desenvolvidas. |
+| Yuãn Rivke Miguel da Silva | Descrever as funcionalidades desenvolvidas. |
+| Leonardo Alves Ribeiro | Descrever as funcionalidades desenvolvidas. |
+| Davi Tavares Leão de Carvalho Barros | Descrever as funcionalidades desenvolvidas. |
 
 ## Conceitos da disciplina aplicados
 
