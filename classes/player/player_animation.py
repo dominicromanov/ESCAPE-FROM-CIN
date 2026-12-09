@@ -114,7 +114,7 @@ class PlayerAnimation:
         elif estado_movimento == "ANDANDO":
             estado = "RUN"
         else:
-            estado = "STOP"
+            estado = "RUN"
 
         # Quando muda de animação, volta à primeira imagem e reinicia a contagem do tempo.
         if estado != self.estado_animacao:
