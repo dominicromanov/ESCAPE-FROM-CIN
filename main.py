@@ -100,7 +100,7 @@ class Main:
                     self.interface.itens_vida += 1
 
                 elif tipo == 'velocidade':
-                    self.velocidade_mundo += 4
+                    self.velocidade_mundo += 8
                     self.interface.itens_velocidade += 1
 
                 elif tipo == 'letraC':
