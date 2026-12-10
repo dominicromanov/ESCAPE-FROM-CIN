@@ -118,11 +118,16 @@ Durante o desenvolvimento, foram utilizados conceitos estudados na disciplina, a
 
 ### 1. Qual foi o maior erro cometido durante o projeto? Como vocês lidaram com ele?
 
+O principal erro enfrentado durante o desenvolvimento foi o ajuste das hitboxes dos personagens. Em alguns momentos, a área de colisão não correspondia exatamente à posição visual dos sprites, fazendo com que determinadas colisões acontecessem de maneira inesperada. Para resolver o problema, foi necessário realizar diversos testes e ajustar as dimensões das hitboxes até alcançar um comportamento mais adequado durante as partidas.
 
 ### 2. Qual foi o maior desafio enfrentado durante o projeto? Como vocês lidaram com ele?
 
-### 3. Quais foram as lições aprendidas durante o projeto?
+O principal desafio foi a integração das diferentes partes do código desenvolvidas pelos integrantes da equipe. Como cada pessoa trabalhava em funcionalidades específicas, foi necessário compreender como cada parte funcionava para conseguir conectá-las e realizar os ajustes necessários. Para lidar com isso, a equipe precisou estudar o código desenvolvido pelos demais integrantes, entender suas estruturas e adaptar as implementações para que todas as partes funcionassem em conjunto.
 
+### 3. Quais foram as lições aprendidas durante o projeto?
+As nossas principais lições foram de conseguir aprofundar os conhecimentos de Programação Orientada a Objetos, colocando em prática conceitos como classes, objetos, herança e encapsulamento. Também proporcionou experiência com a biblioteca Pygame, explorando recursos como movimentação, animações e colisões.
+
+Além disso, o projeto destacou a importância do trabalho em equipe, da comunicação e da colaboração, especialmente na integração das diferentes partes do código. Aprendemos que desenvolver um projeto em grupo exige não apenas realizar tarefas individuais, mas também compreender e integrar o trabalho dos demais integrantes. 
 
 ## Como executar o projeto
 
