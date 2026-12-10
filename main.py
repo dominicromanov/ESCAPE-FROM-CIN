@@ -10,7 +10,7 @@ from utils.colision import Colision  # <-- Importação atualizada
 from sys import exit
 from utils.audio import tocar_musica, tocar_som
 from classes.menu import Menu
-
+from classes.menu_pausa import MenuPausa
 
 class Main:
     TIPOS_INIMIGOS = [Aspirador, Drone, Humanoide]
@@ -21,6 +21,7 @@ class Main:
     SPAWN_MAX = 4 * FPS          # espera máxima entre inimigos: 4 s
     DISTANCIA_MINIMA_SPAWN = 450 # não nasce outro do mesmo lado se o último ainda estiver a menos de 450 px da borda
     CHANCE_DIREITA = 0.25        # chance de o inimigo vir pela esquerda, andando para a direita (0 = nunca)
+    
 
     def __init__(self, player, interface, tela):
         self.inimigos = []
@@ -28,7 +29,9 @@ class Main:
         self.player.vida_maxima = 4
         self.player.vida = self.player.vida_maxima
         self.coletavel = []
+        self.tempo_velocidade = None
         self.tempo_inicio_vitoria = None
+        self.DURACAO_VELOCIDADE = 8000
         self.ESPERA_VITORIA = 500
 
         self.SPAWN_MIN_COLETAVEL = 5 * FPS
@@ -41,8 +44,14 @@ class Main:
             self.SPAWN_MAX_COLETAVEL
         )
 
+        self.botoes = {
+    'continuar': pygame.Rect(320, 250, 642, 86),
+    'resetar': pygame.Rect(320, 360, 642, 86),
+    'sair': pygame.Rect(320, 470, 642, 86)}
+
         self.interface = interface
         self.tela = tela
+        self.menu_pausa = MenuPausa()
         self.estado = 'jogando'
         self.velocidade_mundo = 3
         self.tempo_espera = 0
@@ -100,10 +109,15 @@ class Main:
                     self.interface.itens_vida += 1
 
                 elif tipo == 'velocidade':
-                    self.velocidade_mundo += 8
-                    self.player.velocidade_horizontal += 300
-                    self.interface.itens_velocidade += 1
 
+                    if self.tempo_velocidade is None:
+                            
+                        self.velocidade_mundo += 8
+                        self.player.velocidade_horizontal += 300
+                        
+
+                    self.tempo_velocidade = pygame.time.get_ticks()
+                    self.interface.itens_velocidade += 1
                 elif tipo == 'letraC':
                     self.interface.letras["C"] = True
 
@@ -181,7 +195,7 @@ class Main:
             )
 
     def desenhar(self):
-        # Garante que será executado apenas se estivermos no estado de jogando.
+
         if self.estado == "jogando":
             self.cenario1.desenha_cenario(self.tela)
             self.cenario2.desenha_cenario(self.tela)
@@ -194,7 +208,11 @@ class Main:
 
             self.player.desenhar(self.tela)
             self.interface.desenhar(self.tela)
-        else:
+
+        elif self.estado == 'pausado':
+            self.menu_pausa.desenhar(self.tela)
+
+        elif self.estado in ('vitoria', 'derrota'):
             self.tela.fill((12, 5, 30))
             self.interface.desenhar_tela_final(
                 self.tela,
@@ -217,6 +235,20 @@ class Main:
             if tempo_atual - self.tempo_inicio_vitoria >= self.ESPERA_VITORIA:
                 self.estado = 'vitoria'
 
+    def atualizar_velocidade(self):
+        if self.tempo_velocidade is not None:
+
+            tempo_atual = pygame.time.get_ticks()
+
+            if tempo_atual - self.tempo_velocidade >= self.DURACAO_VELOCIDADE:
+
+                # Restaura as velocidades anteriores.
+                self.velocidade_mundo -= 8
+                self.player.velocidade_horizontal -= 300
+
+                # Desativa o bônus.
+                self.tempo_velocidade = None
+
     def atualizar(self, dt):
         if self.estado != 'jogando':
             return
@@ -234,6 +266,7 @@ class Main:
         self.coordena_inimigo()
         self.player.atualizar(pygame.key.get_pressed(), dt)
         self.coordena_colisoes()
+        self.atualizar_velocidade()
         self.interface.vidas = self.player.vida
         self.verificar_estado()
         self.verificar_estado()
@@ -251,12 +284,14 @@ pygame.display.set_caption('Escape from CIn')
 
 rodando = True
 
+
 while rodando:
     for evento in pygame.event.get():
+
         if evento.type == pygame.QUIT:
             rodando = False
 
-        # Estamos no menu.
+        # Estamos no menu inicial.
         elif inicio is None:
             acao = menu.tratar_evento(evento)
 
@@ -268,19 +303,50 @@ while rodando:
             elif acao == "sair":
                 rodando = False
 
-        # Estamos no gameplay ou tela final.
-        elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
-            if inicio.estado in ("vitoria", "derrota"):
-                retry_rect = inicio.interface.retry_rect
-                quit_rect = inicio.interface.quit_rect
+        # Estamos dentro do jogo.
+        else:
 
-                if retry_rect is not None and retry_rect.collidepoint(evento.pos):
-                    jogador = Player()
-                    interfaces = Interface()
-                    inicio = Main(jogador, interfaces, tela)
+            # Alternar entre jogo e pausa com ESC.
+            if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
 
-                elif quit_rect is not None and quit_rect.collidepoint(evento.pos):
-                    rodando = False
+                if inicio.estado == 'jogando':
+                    inicio.estado = 'pausado'
+
+                elif inicio.estado == 'pausado':
+                    inicio.estado = 'jogando'
+
+            # Processar cliques do mouse.
+            elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+
+                # Estamos na tela de pausa.
+                if inicio.estado == 'pausado':
+
+                    acao = inicio.menu_pausa.processar_evento(evento)
+
+                    if acao == 'continuar':
+                        inicio.estado = 'jogando'
+
+                    elif acao == 'resetar':
+                        jogador = Player()
+                        interfaces = Interface()
+                        inicio = Main(jogador, interfaces, tela)
+
+                    elif acao == 'sair':
+                        rodando = False
+
+                # Estamos nas telas finais.
+                elif inicio.estado in ('vitoria', 'derrota'):
+
+                    retry_rect = inicio.interface.retry_rect
+                    quit_rect = inicio.interface.quit_rect
+
+                    if retry_rect is not None and retry_rect.collidepoint(evento.pos):
+                        jogador = Player()
+                        interfaces = Interface()
+                        inicio = Main(jogador, interfaces, tela)
+
+                    elif quit_rect is not None and quit_rect.collidepoint(evento.pos):
+                        rodando = False
 
     if not rodando:
         break
