@@ -29,7 +29,7 @@ class Main:
         self.player.vida = self.player.vida_maxima
         self.coletavel = []
         self.tempo_inicio_vitoria = None
-        self.ESPERA_VITORIA = 1000
+        self.ESPERA_VITORIA = 500
 
         self.SPAWN_MIN_COLETAVEL = 5 * FPS
         self.SPAWN_MAX_COLETAVEL = 9 * FPS
@@ -101,6 +101,7 @@ class Main:
 
                 elif tipo == 'velocidade':
                     self.velocidade_mundo += 8
+                    self.player.velocidade_horizontal += 300
                     self.interface.itens_velocidade += 1
 
                 elif tipo == 'letraC':
