@@ -25,7 +25,7 @@ class Main:
     def __init__(self, player, interface, tela):
         self.inimigos = []
         self.player = player
-        self.player.vida_maxima = 3
+        self.player.vida_maxima = 4
         self.player.vida = self.player.vida_maxima
         self.coletavel = []
         self.tempo_inicio_vitoria = None
