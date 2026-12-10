@@ -102,14 +102,16 @@ Durante o desenvolvimento, foram utilizados conceitos estudados na disciplina, a
 
 | Conceito | Aplicação no projeto |
 |---|---|
-| Programação Orientada a Objetos | Representação dos elementos do jogo por meio de classes, como jogador, inimigos, coletáveis e interface. |
-| Classes e objetos | Criação de instâncias que representam os diferentes elementos presentes na partida. |
-| Encapsulamento | Organização dos atributos e métodos responsáveis pelo estado e comportamento dos objetos. |
-| Estruturas condicionais | Verificação de colisões, estados do jogador e condições de vitória e derrota. |
-| Estruturas de repetição | Atualização contínua dos elementos durante o ciclo de execução do jogo. |
-| Listas | Armazenamento e gerenciamento de múltiplos elementos, como inimigos e coletáveis. |
-| Dicionários | Organização de informações associadas aos diferentes tipos de coletáveis. |
-| Funções e modularização | Separação das responsabilidades em funções, métodos e módulos. |
+| Programação Orientada a Objetos | Utilizada na organização dos elementos do jogo em classes, como `Player`, `Inimigo`, `Coletaveis`, `Cenario` e `Interface`, separando suas respectivas responsabilidades. |
+| Classes e objetos | Aplicados na criação de elementos do jogo. Por exemplo, `Main` instancia dois objetos `Cenario` para criar a rolagem contínua do cenário e cria objetos `Coletaveis` para representar os itens disponíveis durante a partida. |
+| Herança | Utilizada na classe `Inimigo`, que herda características de `GameObject`. As classes `Aspirador`, `Drone` e `Humanoide` herdam comportamentos comuns de `Inimigo`, permitindo reutilizar funcionalidades. |
+| Polimorfismo | Aplicado nos diferentes tipos de inimigos, que compartilham métodos como `atualizar()` e `desenhar()`, mas podem apresentar comportamentos específicos, como o sistema de detecção do `Drone`. |
+| Encapsulamento | Utilizado para organizar os detalhes internos das classes, separando métodos auxiliares, como `_mudar_estado()`, dos métodos utilizados para interagir com os objetos. |
+| Estruturas condicionais | Utilizadas para controlar situações do jogo, como os efeitos dos coletáveis, os estados dos inimigos e as condições de vitória e derrota. |
+| Estruturas de repetição | Aplicadas no laço principal do jogo (`while`), responsável por manter a execução contínua, além dos laços `for`, utilizados para atualizar e desenhar inimigos e coletáveis. |
+| Listas | Utilizadas para armazenar e gerenciar os inimigos e coletáveis presentes na partida, permitindo adicionar, percorrer e remover elementos durante a execução. |
+| Dicionários | Utilizados para organizar informações associadas aos coletáveis, sprites, animações e letras coletadas pelo jogador. |
+| Funções e modularização | Aplicadas na divisão do código em diferentes arquivos e módulos, como `classes/`, `utils/` e `constants.py`, facilitando a organização e manutenção do projeto. |
 
 
 ## Desafios e lições aprendidas
