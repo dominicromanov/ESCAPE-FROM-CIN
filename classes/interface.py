@@ -6,8 +6,8 @@ from constants import ALTURA, LARGURA, IMAGES_PATH
 
 class Interface:
     def __init__(self):
-        self.vidas = 3
-        self.vidas_maximas = 3
+        self.vidas = 4
+        self.vidas_maximas = 4
         self.itens_vida = 0
         self.itens_velocidade = 0
         self.letras = {"C": False, "I": False, "N": False}
