@@ -14,7 +14,7 @@
 
 ## Sobre o projeto
 
-O **Escape From CIn** é um jogo do gênero *endless runner*, desenvolvido como projeto da disciplina [nome da disciplina].
+O **Escape From CIn** é um jogo do gênero *endless runner*, desenvolvido como projeto da disciplina introdução a programação
 
 O objetivo do jogador é sobreviver aos desafios apresentados durante a partida, evitando inimigos e coletando itens que auxiliam no progresso. Para alcançar a vitória, é necessário reunir as três letras que formam a sigla CIn.
 
