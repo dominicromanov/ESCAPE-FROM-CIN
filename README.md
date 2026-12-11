@@ -133,13 +133,16 @@ Além disso, o projeto destacou a importância do trabalho em equipe, da comunic
 
 ### Pré-requisitos
 
-- Python instalado.
+- Python 3.13 ou mais recente instalado.
 - Biblioteca Pygame instalada.
 
 ### Instalação
 
-Instale a biblioteca necessária:
+Crie um ambiente virtual:
+    python3.13 -m venv .venv313
+    source .venv313/bin/activate
 
+Instale a biblioteca necessária:
     pip install pygame
 
 ### Execução
@@ -147,5 +150,3 @@ Instale a biblioteca necessária:
 Na pasta principal do projeto, execute:
 
     python main.py
-
-
