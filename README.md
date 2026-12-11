@@ -7,7 +7,7 @@
 | Integrante | Contribuição |
 |---|---|
 | André Luiz de Moura Botelho | A definir |
-| Dominic Romanov Barreto dos Santos | A definir |
+| Dominic Romanov Barreto dos Santos | Implementação das colisões e criação da Main |
 | Yuãn Rivke Miguel da Silva  | A definir |
 | Leonardo Alves Ribeiro | A definir |
 | Davi Tavares Leão de Carvalho Barros | A definir |
@@ -91,7 +91,7 @@ O desenvolvimento foi realizado de forma colaborativa, com as responsabilidades 
 | Integrante | Atividades realizadas |
 |---|---|
 | André Luiz de Moura Botelho | Descrever as funcionalidades desenvolvidas. |
-| Dominic Romanov Barreto dos Santos | Descrever as funcionalidades desenvolvidas. |
+| Dominic Romanov Barreto dos Santos | Desenvolvimento da classe Colision, responsável pela detecção e gerenciamento das colisões entre o jogador, inimigos e coletáveis e a integração das diferentes classes no main.py, conectando suas funcionalidades e coordenando seu funcionamento durante a execução do jogo.|
 | Yuãn Rivke Miguel da Silva | Descrever as funcionalidades desenvolvidas. |
 | Leonardo Alves Ribeiro | Descrever as funcionalidades desenvolvidas. |
 | Davi Tavares Leão de Carvalho Barros | Descrever as funcionalidades desenvolvidas. |
