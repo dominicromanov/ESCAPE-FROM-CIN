@@ -10,7 +10,7 @@
 | Dominic Romanov Barreto dos Santos | Implementação das colisões e criação da Main |
 | Yuãn Rivke Miguel da Silva  |  Desenvolvimento do personagem player |
 | Leonardo Alves Ribeiro | Implementação da interface e do menu|
-| Davi Tavares Leão de Carvalho Barros | A definir |
+| Davi Tavares Leão de Carvalho Barros | Implementação dos coletáveis |
 
 ## Sobre o projeto
 
@@ -94,7 +94,7 @@ O desenvolvimento foi realizado de forma colaborativa, com as responsabilidades 
 | Dominic Romanov Barreto dos Santos | Desenvolvimento da classe Colision, responsável pela detecção e gerenciamento das colisões entre o jogador, inimigos e coletáveis e a integração das diferentes classes no main.py, conectando suas funcionalidades e coordenando seu funcionamento durante a execução do jogo.|
 | Yuãn Rivke Miguel da Silva | Implementou movimento, pulo, gravidade, colisões e animações do Player. Separou física, animação e combate em módulos e ajustou a área de acerto e o momento em que o ataque causa dano.|
 | Leonardo Alves Ribeiro | Implementou a interface onde é exibido a quantidade de cada coletável, o cronômetro e o objetivo do jogo, também criou o menu de inicio |
-| Davi Tavares Leão de Carvalho Barros | Descrever as funcionalidades desenvolvidas. |
+| Davi Tavares Leão de Carvalho Barros | Implementou a classe responsável pelos coletáveis, desenvolvendo os itens de vida, velocidade e as letras C, I e N, além de suas representações visuais e movimentação durante a partida. |
 
 ## Conceitos da disciplina aplicados
 
