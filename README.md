@@ -6,7 +6,7 @@
 
 | Integrante | Contribuição |
 |---|---|
-| André Luiz de Moura Botelho | A definir |
+| André Luiz de Moura Botelho | Desenvolvimento e implementação dos inimigos e sons |
 | Dominic Romanov Barreto dos Santos | Implementação das colisões e criação da Main |
 | Yuãn Rivke Miguel da Silva  |  Desenvolvimento do personagem player |
 | Leonardo Alves Ribeiro | Implementação da interface e do menu|
@@ -90,7 +90,7 @@ O desenvolvimento foi realizado de forma colaborativa, com as responsabilidades 
 
 | Integrante | Atividades realizadas |
 |---|---|
-| André Luiz de Moura Botelho | Descrever as funcionalidades desenvolvidas. |
+| André Luiz de Moura Botelho | Desenvolvimento dos inimigos, com estados de comportamento, vida, dano, movimentação nos dois sentidos e spawn aleatório, e implementação do áudio do jogo. |
 | Dominic Romanov Barreto dos Santos | Desenvolvimento da classe Colision, responsável pela detecção e gerenciamento das colisões entre o jogador, inimigos e coletáveis e a integração das diferentes classes no main.py, conectando suas funcionalidades e coordenando seu funcionamento durante a execução do jogo.|
 | Yuãn Rivke Miguel da Silva | Implementou movimento, pulo, gravidade, colisões e animações do Player. Separou física, animação e combate em módulos e ajustou a área de acerto e o momento em que o ataque causa dano.|
 | Leonardo Alves Ribeiro | Implementou a interface onde é exibido a quantidade de cada coletável, o cronômetro e o objetivo do jogo, também criou o menu de inicio |
