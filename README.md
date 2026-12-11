@@ -139,10 +139,12 @@ Além disso, o projeto destacou a importância do trabalho em equipe, da comunic
 ### Instalação
 
 Crie um ambiente virtual:
+
     python3.13 -m venv .venv313
     source .venv313/bin/activate
 
 Instale a biblioteca necessária:
+
     pip install pygame
 
 ### Execução
